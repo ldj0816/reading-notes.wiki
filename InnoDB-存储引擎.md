@@ -40,4 +40,5 @@ Merge Insert Buffer的操作可能发生以下几种情况：
 &emsp;&emsp; Master Thead每10s 进行一次Merge Insert BUffer 操作
 
 ### 2.6.2 两次写
+当数据库发生宕机，如果发生写失效，可以哦通过重做日志进行恢复，重做日志中的记录是对页的无力操作，若页本身发生损坏，再对其重做没有意义。在应用重做日志之前，用户需要一个副本，，当写入失效时，先通过页的副本还原该页，在进行重做，这就是Double write。体系结构图如下：
 ![](https://github.com/ldj0816/reading-notes/blob/main/%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_20210322202534.png)
