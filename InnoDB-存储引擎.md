@@ -18,4 +18,4 @@ Change Buffer 可以看做 Insert Buffer的升级，InnoDB存储引擎可以对D
 Change Buffer 适用的对象依然是*非唯一的辅助索引* 。对update 的操作分为两个过程：
 - 将记录标记为删除
 - 真正将记录删除
-因此 Delete Buffer 对应的是UPDATE操作的第一个过程，Purge buffer对应的是第二个过程
+因此 Delete Buffer 对应的是UPDATE操作的第一个过程，Purge buffer对应的是第二个过程，即将记录真正删除
