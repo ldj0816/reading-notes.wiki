@@ -41,4 +41,6 @@ Merge Insert Buffer的操作可能发生以下几种情况：
 
 ### 2.6.2 两次写
 当数据库发生宕机，如果发生写失效，可以哦通过重做日志进行恢复，重做日志中的记录是对页的无力操作，若页本身发生损坏，再对其重做没有意义。在应用重做日志之前，用户需要一个副本，，当写入失效时，先通过页的副本还原该页，在进行重做，这就是Double write。体系结构图如下：
-![](https://github.com/ldj0816/reading-notes/blob/main/%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_20210322202534.png)
+![](https://github.com/ldj0816/reading-notes/blob/main/%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_20210322202534.png)  
+
+double write由两部分组成，一部分是InnoDB内存中的double write buffer，大小为2M，另一部分是物理磁盘上共享表空间的128个连续的Page，即2个区。其中120个用于批量写脏，另外8个用于Single Page Flush。做区分的原因是批量刷脏是后台线程做的，不影响前台线程。而Single page flush是用户线程发起的，需要尽快的刷脏并替换出一个空闲页出来。触发数据缓冲池中的脏页进行刷新到data file的时候，并不直接写磁盘，而是会通过memcpy函数将脏页先复制到内存中的double write buffer，之后通过double write buffer再分两次、每次1MB顺序写入共享表空间的物理磁盘上。然后马上调用fsync函数，同步脏页进磁盘上。由于在这个过程中，double write页的存储时连续的，因此写入磁盘为顺序写，性能很高；完成double write后，再将脏页写入实际的各个表空间文件，这时写入就是离散的了。各模块协作情况如下图（第一步应为脏页产生的redo记录log buffer，然后log buffer写入redo log file
