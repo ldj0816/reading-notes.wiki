@@ -40,4 +40,4 @@ Merge Insert Buffer的操作可能发生以下几种情况：
 &emsp;&emsp; Master Thead每10s 进行一次Merge Insert BUffer 操作
 
 ### 2.6.2 两次写
-
+![](https://github.com/ldj0816/reading-notes/blob/main/%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_20210322202534.png)
