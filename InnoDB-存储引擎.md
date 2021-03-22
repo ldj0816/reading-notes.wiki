@@ -13,3 +13,9 @@ Insert Buffer 使用时需满足一下条件：
 - 索引不是唯一的
 
 索引不是唯一的，因为在插入时数据库并不去查找索引页来判断插入记录的唯一性，如果去查找，又会有离散读取的情况发生，导致Insert Buffer 失去了意义
+#### 2.Change Buffer
+Change Buffer 可以看做 Insert Buffer的升级，InnoDB存储引擎可以对DML操作——INSERT、DELETE、UPDATE分别对应的缓冲是：Insert Buffer、Delete Buffer、Purge buffer。
+Change Buffer 适用的对象依然是*非唯一的辅助索引* 。对update 的操作分为两个过程：
+- 将记录标记为删除
+- 真正将记录删除
+因此 Delete Buffer 对应的是UPDATE操作的第一个过程，Purge buffer对应的是第二个过程
