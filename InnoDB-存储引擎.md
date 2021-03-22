@@ -36,5 +36,5 @@ Merge Insert Buffer的操作可能发生以下几种情况：
 - Master Thead
 
 &emsp;&emsp;第一种情况当辅助索引被读取到缓冲池中时，若执行select 查询操作，此时要检查Insert Buffer Bitmap 然后确认该辅助索引也是否有记录存放在B=树中，若有则将B+树中该页插入到辅助索引页中。可以看到改业多次的记录操作通过一次合并到原有的辅助页中。  
-&emsp;&emsp;Insert Buffer Bitmap 用来追踪每个索引页的可用空间，并至少有1/32页的空间，若小于1/32则会强制进行一次合并操作
-&emsp;&emsp;Master Thead每10s 进行一次Merge Insert BUffer 操作
+&emsp;&emsp; Insert Buffer Bitmap 用来追踪每个索引页的可用空间，并至少有1/32页的空间，若小于1/32则会强制进行一次合并操作
+&emsp;&emsp; Master Thead每10s 进行一次Merge Insert BUffer 操作
