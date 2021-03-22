@@ -13,9 +13,24 @@ Insert Buffer 使用时需满足一下条件：
 - 索引不是唯一的
 
 索引不是唯一的，因为在插入时数据库并不去查找索引页来判断插入记录的唯一性，如果去查找，又会有离散读取的情况发生，导致Insert Buffer 失去了意义
+
 #### 2.Change Buffer
 Change Buffer 可以看做 Insert Buffer的升级，InnoDB存储引擎可以对DML操作——INSERT、DELETE、UPDATE分别对应的缓冲是：Insert Buffer、Delete Buffer、Purge buffer。
 Change Buffer 适用的对象依然是*非唯一的辅助索引* 。对update 的操作分为两个过程：
 - 将记录标记为删除
 - 真正将记录删除
 因此 Delete Buffer 对应的是UPDATE操作的第一个过程，Purge buffer对应的是第二个过程，即将记录真正删除
+
+#### 3.Insert Buffer 的内部实现
+Insert Buffer 的数据结构是一颗B+树，且全局只有一个，负责对所有的辅助索引进行Insert Buffer。这个B+树存放在共享表空间中，默认也是ibdata1。 此树的非叶子节点存放的是查询的search key 构造如下：
+|  |  |  |
+| :-----| ----: | :----: |
+| space  | marker | offerset |
+
+search key 一共占9个字节 space 表示待插入记录所占表空间的id,在InnoDB 中每个表有唯一的space id,space 占4字节，marker占1字节，表示兼容老版本的Insert Buffer，Offerset 表示页所在的偏移量。  
+  启用Insert Buffer后辅助索引页中的记录可能被插入到Insert Buffer 的B+树中，因此为了保证，每次merge buffer 都必须成功，需要有一个特殊的页来记录每个索引的可用空间，瓷业类型为 Insert Buffer Bitmap
+#### 4.Merge Insert Buffer
+Merge Insert Buffer的操作可能发生以下几种情况：
+- 辅助索引被读取到缓冲池中
+- Insert Buffer Bitmap 页追踪到该辅助索引页已无可用空间
+- Master Thead
