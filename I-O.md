@@ -49,7 +49,55 @@ poll改变了文件描述符集合的描述方式，使用了pollfd结构而不�
 **返回值**：int 函数返回fds集合中就绪的读、写，或出错的描述符数量，返回0表示超时，返回-1表示出错；  
 ### epoll
 epoll在Linux2.6内核正式提出，是基于事件驱动的I/O方式，相对于select来说，epoll没有描述符个数限制，使用一个文件描述符管理多个描述符，将用户关心的文件描述符的事件存放到内核的一个事件表中，这样在用户空间和内核空间的copy只需一次  
+#### 函数
+```
+int epoll_create(int size);
+int epoll_ctl(int epfd, int op, int fd, struct epoll_event *event);
+int epoll_wait(int epfd, struct epoll_event * events, int maxevents, int timeout);
+```
+##### epoll_create：函数创建一个epoll句柄，参数size表明内核要监听的描述符数量。调用成功时返回一个epoll句柄描述符，失败时返回-1  
+##### epoll_ctl： 函数注册要监听的事件类型  
+**参数解释**：  
+- **epfd** ：表示epoll句柄  
+- **op**： 表示fd操作类型，有如下3种：  
+&nbsp;&nbsp; EPOLL_CTL_ADD 注册新的fd到epfd中  
+&nbsp;&nbsp; EPOLL_CTL_MOD 修改已注册的fd的监听事件  
+&nbsp;&nbsp; EPOLL_CTL_DEL 从epfd中删除一个fd  
+- **fd**：是要监听的描述符  
+- **event**：表示要监听的事件  
+epoll_event 结构体定义如下：  
+```
+struct epoll_event {
+    __uint32_t events;  /* Epoll events */
+    epoll_data_t data;  /* User data variable */
+};
+typedef union epoll_data {
+    void *ptr;
+    int fd;
+    __uint32_t u32;
+    __uint64_t u64;
+} epoll_data_t;
+```
+##### **epoll_wait**：函数等待事件的就绪，成功时返回就绪的事件数目，调用失败时返回 -1，等待超时返回 0。
+&nbsp; 1. **epfd**：是epoll句柄  
+&nbsp; 2. **events**：表示从内核得到的就绪事件集合  
+&nbsp; 3. **maxevents**：告诉内核events的大小  
+&nbsp; 4. **timeout**：表示等待的超时事件  
 
+&nbsp; &nbsp; epoll是Linux内核为处理大批量文件描述符而作了改进的poll，是Linux下多路复用IO接口select/poll的增强版本，它能显著提高程序在大量并发连接中只有少量活跃的情况下的系统CPU利用率。原因就是获取事件的时候，它无须遍历整个被侦听的描述符集，只要遍历那些被内核IO事件异步唤醒而加入Ready队列的描述符集合就行了。  
+&nbsp; &nbsp; epoll除了提供select/poll那种IO事件的水平触发（Level Triggered）外，还提供了边缘触发（Edge Triggered），这就使得用户空间程序有可能缓存IO状态，减少epoll_wait/epoll_pwait的调用，提高应用程序效率。  
+- 水平触发（LT）：默认工作模式，即当epoll_wait检测到某描述符事件就绪并通知应用程序时，应用程序可以不立即处理该事件；下次调用epoll_wait时，会再次通知此事件
+- 边缘触发（ET）：当epoll_wait检测到某描述符事件就绪并通知应用程序时，应用程序必须立即处理该事件。如果不处理，下次调用epoll_wait时，不会再次通知此事件。（直到你做了某些操作导致该描述符变成未就绪状态了，也就是说边缘触发只在状态由未就绪变为就绪时只通知一次）。  
+&nbsp; &nbsp; LT和ET原本应该是用于脉冲信号的，可能用它来解释更加形象。Level和Edge指的就是触发点，Level为只要处于水平，那么就一直触发，而Edge则为上升沿和下降沿的时候触发。比如：0->1 就是Edge，1->1 就是Level。  
+ET模式很大程度上减少了epoll事件的触发次数，因此效率比LT模式下高  
+**总结：**
+|  | select | poll | epoll |
+| :----: | :----: | :----: | :----: |
+| 操作方式 | 遍历 | 遍历 | 回调 |
+| 底层实现 | 数组 | 链表 | 红黑树 |
+| IO效率 | 每次调用都进行线性遍历，时间复杂度为O(n) | 每次调用都进行线性遍历，时间复杂度为O(n) | 事件通知方式，每当fd就绪，系统注册的回调函数就会被调用，将就绪fd放到readyList里面，时间复杂度O(1) |
+| 最大连接数 | 1024（x86）或2048（x64） | 无上限 | 无上限 |
+| fd拷贝 | 每次调用select，都需要把fd集合从用户态拷贝到内核态 | 每次调用poll，都需要把fd集合从用户态拷贝到内核态 | 调用epoll_ctl时拷贝进内核并保存，之后每次epoll_wait不拷贝 |
 
 BIO:  
 优点：可以接收很多链接  
