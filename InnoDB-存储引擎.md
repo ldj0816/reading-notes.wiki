@@ -52,4 +52,17 @@ Merge Insert Buffer的操作可能发生以下几种情况：
 
 ### 2.6.3 自适应哈希
 &emsp;&emsp; InnoDB 会监控表上各索引页的查询，若观察到建立哈希索引可以带来速度提升，则建立哈希索引，称之为自适应索引（AHI）。AHI通过缓冲池的B+树构造，因此建立速度很快，而且不需要对整张表构建索引。InnoDB存储引擎会自动根据访问的频率和模式来自动的为某系热点页建立哈希索引。  
-&emsp;&emsp; AHI要求对这个页的访问模式必须是一样的
+&emsp;&emsp; AHI要求对这个页的访问模式必须是一样的。访问模式可以是一下情况：  
+- where a = XXX  
+- where a = xxx and b=xxx  
+访问模式指查询条件一样，若交替进行两种查询，那么InndDB 存储引擎不会对该页构造AHI,此外AHI 还有如下要求：  
+- 以该模式访问了100次  
+- 页通过该模式访问了N次，其中 N = 页中记录* 1/16
+&emsp;&emsp; InndDB 存储引擎官方文档显示，启用了AHI后，读写速度可提高2倍，辅助索引的连接性能可提高5倍。AHI 是数据库自优化的一个模式  
+哈希索引只能搜索等值查询，不支持其他查询。默认AHI是开启的状态。
+### 2.6.4 异步I/O  
+提高数据库的刷盘性能。异步IO(Asynchronous IO,即AIO)。AIO的优势可以进行IO Merge操作，将多个IO 合并为一个IO。InnoDB 1.1X 开始，提供了内核级别的AIO支持，即Native AIO。因此编译该版本的Mysql 时，需要liebaio库的支持。  
+&emsp;&emsp; 官方测试显示，启用Native AIO，恢复速度可以提高75%。在InnoDB中，read ahead方式的读取和脏页的刷新即磁盘的写入操作都是通过AIO完成的  
+### 2.6.5 刷新邻接页（Flash Neighbor Page）  
+&emsp;&emsp; 原理：当刷新一个脏页时，InnoDB 存储引擎会检测该页所在的区（event）的所有页，如果是脏页则一起刷新。  
+&emsp;&emsp; 优势：AIO 可以将多个IO 合并为一个IO 操作，故在机械硬盘下优势显著，但是对于有超高IOPS的固态硬盘，可以关闭
