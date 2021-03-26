@@ -91,6 +91,7 @@ typedef union epoll_data {
 &nbsp; &nbsp; LT和ET原本应该是用于脉冲信号的，可能用它来解释更加形象。Level和Edge指的就是触发点，Level为只要处于水平，那么就一直触发，而Edge则为上升沿和下降沿的时候触发。比如：0->1 就是Edge，1->1 就是Level。  
 ET模式很大程度上减少了epoll事件的触发次数，因此效率比LT模式下高  
 **总结：**
+
 |  | select | poll | epoll |
 | :----: | :----: | :----: | :----: |
 | 操作方式 | 遍历 | 遍历 | 回调 |
