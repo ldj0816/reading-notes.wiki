@@ -66,3 +66,19 @@ Merge Insert Buffer的操作可能发生以下几种情况：
 ### 2.6.5 刷新邻接页（Flash Neighbor Page）  
 &emsp;&emsp; 原理：当刷新一个脏页时，InnoDB 存储引擎会检测该页所在的区（event）的所有页，如果是脏页则一起刷新。  
 &emsp;&emsp; 优势：AIO 可以将多个IO 合并为一个IO 操作，故在机械硬盘下优势显著，但是对于有超高IOPS的固态硬盘，可以关闭
+
+# 3文件
+##3.2日志文件
+###3.2.4 二进制文件
+&emsp;&emsp;binary log 记录了所有对mysql数据库执行更改的所有操作，但是不包括select和show ,若用户相看select和show 只能去看查询日志。 
+二进制文件主要有以下作用： 
+- 恢复：某些数据的恢复需要二进制文件
+- 复制：主从同步
+- 审计： 可通过binary log 中的信息进行审计，判断是否有注入攻击 
+&emsp;&emsp; binary log 默认不启动，需要手动指定参数启动，启动后，整体性能会下降1%.但是恢复和复制，这个是完全可接受的 
+配置文件中以下参数，影像中binary log 日志记录的信息和行为：
+- **max_binlog_size**:指定了单个日志文件的最大值，超过该值，则产生新的二进制文件 
+- **binlog_catche_size**:当使用事务表的存储引擎时，所有未被提交的二进制日志会被记录到一个缓存中，当该事物提交时，直接将缓冲中的二进制日志写入二进制日志文件中，缓冲区的大小由该参数控制，binlog_catche_size是基于会话的，因此不能设置过大，但当设置过小时，缓冲区的日志会写入一乐临时文件中。binlog_catche_use binlog_catche_disk_use 分别记录缓冲区使用次数和临时文件使用次数
+- **sync_binlog**: sync_binlog=1 表示采用同步写磁盘的方式来写二进制 ，此时不使用缓冲区，由此会带来 数据库IO增大，此外，当事务commit之前，此时二进制文件会写入磁盘，此时数据库宕机，下次启动时该事物不会被回滚。可通过 innodb_support_xa 设置成1 解决 
+- **binlog_do_db、binlog_ignore_db**：表示需要写入或忽略那些数据库的日志。默认为空 
+- **binlog_format**:记录二进制日志的格式，动态参数，可设置成：STATEMENT（记录的是日志的逻辑SQL语句）、ROW（记录表的行更改情况）、MIXED(STATEMENT、ROW的结合)
