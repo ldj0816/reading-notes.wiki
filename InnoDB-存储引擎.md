@@ -69,14 +69,10 @@ Merge Insert Buffer的操作可能发生以下几种情况：
 &emsp;&emsp; 官方测试显示，启用Native AIO，恢复速度可以提高75%。在InnoDB中，read ahead方式的读取和脏页的刷新即磁盘的写入操作都是通过AIO完成的  
 ### 2.6.5 刷新邻接页（Flash Neighbor Page）  
 &emsp;&emsp; 原理：当刷新一个脏页时，InnoDB 存储引擎会检测该页所在的区（event）的所有页，如果是脏页则一起刷新。  
-&emsp;&emsp; 优势：AIO 可以将多个IO 合并为一个IO 操作，故在机械硬盘下优势显著，但是对于有超高IOPS的固态硬盘，可以关闭
-
-#3 文件
-
-##3.2 日志文件
-
-###3.2.4 二进制文件
-
+&emsp;&emsp; 优势：AIO 可以将多个IO 合并为一个IO 操作，故在机械硬盘下优势显著，但是对于有超高IOPS的固态硬盘，可以关闭 
+# 3 文件 
+## 3.2 日志文件 
+### 3.2.4 二进制文件 
 &emsp;&emsp;binary log 记录了所有对mysql数据库执行更改的所有操作，但是不包括select和show ,若用户相看select和show 只能去看查询日志。 
 二进制文件主要有以下作用： 
 - 恢复：某些数据的恢复需要二进制文件
