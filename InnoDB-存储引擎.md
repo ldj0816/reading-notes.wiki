@@ -84,4 +84,8 @@ Merge Insert Buffer的操作可能发生以下几种情况：
 - **binlog_catche_size**:当使用事务表的存储引擎时，所有未被提交的二进制日志会被记录到一个缓存中，当该事物提交时，直接将缓冲中的二进制日志写入二进制日志文件中，缓冲区的大小由该参数控制，binlog_catche_size是基于会话的，因此不能设置过大，但当设置过小时，缓冲区的日志会写入一乐临时文件中。binlog_catche_use binlog_catche_disk_use 分别记录缓冲区使用次数和临时文件使用次数
 - **sync_binlog**: sync_binlog=1 表示采用同步写磁盘的方式来写二进制 ，此时不使用缓冲区，由此会带来 数据库IO增大，此外，当事务commit之前，此时二进制文件会写入磁盘，此时数据库宕机，下次启动时该事物不会被回滚。可通过 innodb_support_xa 设置成1 解决 
 - **binlog_do_db、binlog_ignore_db**：表示需要写入或忽略那些数据库的日志。默认为空 
-- **binlog_format**:记录二进制日志的格式，动态参数，可设置成：STATEMENT（记录的是日志的逻辑SQL语句 此时事务级别可以设置成 REPEATABLE READ）、ROW（记录表的行更改情况）、MIXED(STATEMENT、ROW的结合)
+- **binlog_format**:记录二进制日志的格式，动态参数，可设置成：
+&emsp;&emsp; STATEMENT: 记录的是日志的逻辑SQL语句 和5.1前版本一样，基于binary log 文件的复制，此复制有一定的要求，如在主服务器使用rand\uuid等都有可能导致主从不一致 此时事务级别可以设置成 REPEATABLE READ  
+&emsp;&emsp; ROW: 记录表的行更改情况，STATEMENT下的复制问题得到解决，此时事务隔离级别可以设置成READ COMMITED
+&emsp;&emsp; MIXED:STATEMENT、ROW的结合. 一般情况下使用STATEMENT，但是当存储引擎为NDB、使用UUID() USER()等不确定函数、使用了用户定义函数、临时表等时，会使用ROW 
+&emsp;&emsp;
