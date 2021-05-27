@@ -1,3 +1,5 @@
+[toc]
+
 ## 2.6 InnoDB 关键特性
 - 插入缓冲（insert buffer） 
 - 两次写（Double Write）
