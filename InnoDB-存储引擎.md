@@ -6,7 +6,9 @@
 - 刷新邻接页
 
 ### 2.6.1 插入缓冲
+
 #### 1.Insert Buffer
+
 对于非聚集索引的插入或更新操作，不是每次都插入到索引页中，而是先判断插入的非聚集索引是否在缓冲池，若在，直接插入；若不在，则先放入到一个Insert Buffer中。然后再以一定的频率和情况下进行Insert Buffer 和辅助索引的叶子节点merge操作。因此就能将多个插入合并到一个操作中（因为在一个索引页），大大提高了非聚集索引的性能。
 Insert Buffer 使用时需满足一下条件：
 - 索引是辅助索引
@@ -15,6 +17,7 @@ Insert Buffer 使用时需满足一下条件：
 索引不是唯一的，因为在插入时数据库并不去查找索引页来判断插入记录的唯一性，如果去查找，又会有离散读取的情况发生，导致Insert Buffer 失去了意义
 
 #### 2.Change Buffer
+
 Change Buffer 可以看做 Insert Buffer的升级，InnoDB存储引擎可以对DML操作——INSERT、DELETE、UPDATE分别对应的缓冲是：Insert Buffer、Delete Buffer、Purge buffer。
 Change Buffer 适用的对象依然是*非唯一的辅助索引* 。对update 的操作分为两个过程：
 - 将记录标记为删除
@@ -22,6 +25,7 @@ Change Buffer 适用的对象依然是*非唯一的辅助索引* 。对update �
 因此 Delete Buffer 对应的是UPDATE操作的第一个过程，Purge buffer对应的是第二个过程，即将记录真正删除
 
 #### 3.Insert Buffer 的内部实现
+
 Insert Buffer 的数据结构是一颗B+树，且全局只有一个，负责对所有的辅助索引进行Insert Buffer。这个B+树存放在共享表空间中，默认也是ibdata1。 此树的非叶子节点存放的是查询的search key 构造如下：
 |  |  |  |
 | :-----| ----: | :----: |
@@ -67,9 +71,12 @@ Merge Insert Buffer的操作可能发生以下几种情况：
 &emsp;&emsp; 原理：当刷新一个脏页时，InnoDB 存储引擎会检测该页所在的区（event）的所有页，如果是脏页则一起刷新。  
 &emsp;&emsp; 优势：AIO 可以将多个IO 合并为一个IO 操作，故在机械硬盘下优势显著，但是对于有超高IOPS的固态硬盘，可以关闭
 
-# 3文件
-##3.2日志文件
+#3 文件
+
+##3.2 日志文件
+
 ###3.2.4 二进制文件
+
 &emsp;&emsp;binary log 记录了所有对mysql数据库执行更改的所有操作，但是不包括select和show ,若用户相看select和show 只能去看查询日志。 
 二进制文件主要有以下作用： 
 - 恢复：某些数据的恢复需要二进制文件
