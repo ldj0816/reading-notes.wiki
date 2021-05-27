@@ -89,4 +89,11 @@ STATEMENT: 记录的是日志的逻辑SQL语句 和5.1前版本一样，基于bi
 ROW: 记录表的行更改情况，STATEMENT下的复制问题得到解决，此时事务隔离级别可以设置成READ COMMITED
 MIXED:STATEMENT、ROW的结合. 一般情况下使用STATEMENT，但是当存储引擎为NDB、使用UUID() USER()等不确定函数、使用了用户定义函数、临时表等时，会使用ROW   
 &emsp;&emsp; binary log 日志文件查看必须通过 mysqlbinlog工具进行查看  
-
+## 3.3 套接字文件
+&emsp;&emsp; 套接字文件可由参数 socket控制，一般在 /tmp 目录下，名为mysql.sock. 命令：show variables like ‘socket’ 查看路径信息  
+## 3.4 pid文件  
+当mysql实例启动时，会将自己的进程ID写入一个文件中，文件名即为pid的文件，由参数pid_file控制，默认在数据库目录下，文件名为 主机名.pid  
+## 3.5 表结构定义文件  
+ 因mysql 插件式存储引擎体系结构的关系，mysql存储是根据表进行的，每个表都有与之对应的文件以frm为后缀的文件。  
+## 3.6 InnoDB 存储引擎文件  
+以上都是mysql数据库本身的文件，和存储引擎无关，除此之外，每个存储引擎还有自己独有的文件，包括 redo log、表空间文件
