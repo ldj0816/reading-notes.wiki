@@ -116,3 +116,4 @@ Innodb 采用存储的数据按表空间存放的设计，默认配置下会有�
 ## 4.2 Innodb逻辑存储结构
 所有数据都被存放在一个空间中，称之为表空间。表空间有由段（segment）、区(extent)、页（page）组成。 如下图所示：
 ![](https://github.com/ldj0816/reading-notes/blob/main/innodb%20%E9%80%BB%E8%BE%91%E5%AD%98%E5%82%A8%E7%BB%93%E6%9E%84.png?raw=true)  
+### 4.2.1 表空间
